@@ -4,6 +4,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -102,10 +105,17 @@ final class NotebookScreen extends Screen {
 		}
 	}
 
+	/** Everything drawn on the screen, in the order it was added: our own painting and the widgets it goes around. (Vanilla only keeps a list of widgets.) */
+	private final List<Renderable> layers = new ArrayList<>();
+
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-		super.extractBackground(g, mouseX, mouseY, a);
-	}
+	protected <T extends GuiEventListener & Renderable & NarratableEntry> T addRenderableWidget(T w) { layers.add(w); return super.addRenderableWidget(w); }
+
+	@Override
+	protected void clearWidgets() { layers.clear(); super.clearWidgets(); }
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g) { for (Renderable r : layers) r.extractRenderState(g); }
 
 	/** The panel, header and sidebar fills. Drawn as the first renderable (not in extractBackground) so item icons always land on top. */
 	private void chrome(GuiGraphicsExtractor g) {
@@ -359,7 +369,7 @@ final class NotebookScreen extends Screen {
 	/** A softly rounded panel behind a group of fields (paint it BEFORE adding the fields so they sit on top). */
 	void card(int x, int y, int w, int h) { paint((g, mx, my) -> { Ui.Pal p = Ui.pal(); Ui.rounded(g, x, y, w, h, p.rowAlt, p.edge); g.fill(x + 2, y + 1, x + w - 2, y + 2, p.hi); }); }
 
-	void paint(Ui.Painter p) { this.addRenderableOnly((g, mx, my, a) -> p.paint(g, mx, my)); }
+	void paint(Ui.Painter p) { layers.add(g -> p.paint(g, g.mouseX(), g.mouseY())); }
 
 	void text(String s, int x, int y, int color) { paint((g, mx, my) -> g.text(font, s, x, y, color, false)); }
 	void textRight(String s, int right, int y, int color) { paint((g, mx, my) -> g.text(font, s, right - font.width(s), y, color, false)); }
@@ -408,7 +418,7 @@ final class NotebookScreen extends Screen {
 		Compat.invisible(scrim);
 		this.addRenderableWidget(scrim);
 		final String title = d.title().isEmpty() ? "Choose" : d.title();
-		this.addRenderableOnly((g, mx, my, a) -> {
+		paint((g, mx, my) -> {
 			Ui.Pal p = Ui.pal();
 			g.fill(0, 0, this.width, this.height, 0xA0000000);   // dim everything behind the menu
 			g.fill(fx - 1, fy + 2, fx + w + 3, fy + h + 3, 0x66000000);

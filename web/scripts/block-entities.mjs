@@ -209,7 +209,7 @@ const find = (parts, name) => { for (const p of parts) { if (p.name === name) re
 // Model layers (LayerDefinitions names, lower case) drawn as mobs
 const MOB_LAYERS = `allay armadillo armadillo_baby axolotl axolotl_baby bat bee bee_baby blaze bogged bogged_outer_layer breeze camel camel_baby cat cat_baby cave_spider
   chicken chicken_baby cold_chicken cod copper_golem cow cow_baby cold_cow cold_cow_baby warm_cow warm_cow_baby creaking creeper dolphin dolphin_baby donkey donkey_baby
-  drowned drowned_outer_layer drowned_baby drowned_baby_outer_layer elder_guardian enderman endermite evoker fox fox_baby frog ghast giant glow_squid glow_squid_baby goat
+  drowned drowned_outer_layer drowned_baby drowned_baby_outer_layer elder_guardian enderman endermite evoker fox fox_baby frog frostbite frostbite_baby frostbite_outer_layer ghast giant glow_squid glow_squid_baby goat
   goat_baby guardian happy_ghast happy_ghast_baby hoglin hoglin_baby horse horse_baby husk husk_baby illusioner llama llama_baby magma_cube mooshroom mooshroom_baby mule
   mule_baby nautilus nautilus_baby zombie_nautilus ocelot ocelot_baby panda panda_baby parched parrot phantom pig pig_baby cold_pig piglin piglin_brute piglin_baby pillager
   polar_bear polar_bear_baby pufferfish_big pufferfish_medium pufferfish_small rabbit rabbit_baby ravager salmon salmon_small salmon_large sheep sheep_baby sheep_wool

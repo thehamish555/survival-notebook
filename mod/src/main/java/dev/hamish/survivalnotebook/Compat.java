@@ -4,11 +4,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
@@ -78,27 +82,15 @@ final class Compat {
 		try { widget.getClass().getMethod("setAlpha", float.class).invoke(widget, 0f); } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { }
 	}
 
-	/** Plays a vanilla UI sound by its SoundEvents field name (e.g. "UI_TOAST_IN"). Silent if the sound or the call isn't there. */
-	static void sound(String field, float pitch) {
-		if (!NbConfig.get().sounds) return;
-		try {
-			Class<?> events = Class.forName("net.minecraft.sounds.SoundEvents");
-			Object ev = events.getField(field).get(null);
-			Class<?> evClass = Class.forName("net.minecraft.sounds.SoundEvent");
-			if (!evClass.isInstance(ev)) ev = Class.forName("net.minecraft.core.Holder").getMethod("value").invoke(ev);   // some sounds are held in a Holder
-			Class<?> inst = Class.forName("net.minecraft.client.resources.sounds.SimpleSoundInstance");
-			Object si = inst.getMethod("forUI", evClass, float.class).invoke(null, ev, pitch);
-			Minecraft mc = Minecraft.getInstance();
-			Object mgr = mc.getClass().getMethod("getSoundManager").invoke(mc);
-			Class<?> siIface = Class.forName("net.minecraft.client.resources.sounds.SoundInstance");
-			mgr.getClass().getMethod("play", siIface).invoke(mgr, si);
-		} catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { }
+	/** Plays a vanilla UI sound. Called directly, not by reflection, so a change in a new version shows up when building instead of going quiet. */
+	private static void sound(Holder<SoundEvent> ev, float pitch) {
+		if (NbConfig.get().sounds) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ev, pitch, 0.25f));
 	}
-	static void soundTab() { sound("BOOK_PAGE_TURN", 1.1f); }
-	static void soundSaved() { sound("EXPERIENCE_ORB_PICKUP", 1.2f); }
-	static void soundDeleted() { sound("ITEM_BREAK", 1.0f); }
-	static void soundError() { sound("VILLAGER_NO", 1.0f); }
-	static void soundToggle() { sound("LEVER_CLICK", 1.0f); }
+	static void soundTab() { sound(SoundEvents.BOOK_PAGE_TURN, 1.1f); }
+	static void soundSaved() { sound(Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP), 1.2f); }
+	static void soundDeleted() { sound(SoundEvents.ITEM_BREAK, 1.0f); }
+	static void soundError() { sound(Holder.direct(SoundEvents.VILLAGER_NO), 1.0f); }
+	static void soundToggle() { sound(Holder.direct(SoundEvents.LEVER_CLICK), 1.0f); }
 
 	/** {uuid, name} of the logged-in Minecraft account, or null. */
 	static String[] account() {
@@ -276,32 +268,37 @@ final class Compat {
 
 	// ---- drawing map tiles (the in-game Map tab): one 128x128 texture per tile
 
-	private static final Map<String, net.minecraft.client.renderer.texture.DynamicTexture> TILE_TEX = new HashMap<>();
+	private static final Map<String, net.minecraft.client.renderer.texture.TextureResources> TILE_TEX = new HashMap<>();
 
 	/** Creates or refreshes the texture for a tile from its packed map bytes. Render thread only. Returns its id, or null if this version can't. */
 	static Identifier tileTexture(String key, byte[] packed) {
 		try {
 			Identifier id = Identifier.fromNamespaceAndPath(SurvivalNotebookClient.ID, "map/" + key);
-			var tex = TILE_TEX.get(key);
-			if (tex == null) {
-				tex = new net.minecraft.client.renderer.texture.DynamicTexture(() -> "survival_notebook map " + key, new com.mojang.blaze3d.platform.NativeImage(128, 128, true));
-				Minecraft.getInstance().getTextureManager().register(id, tex);
-				TILE_TEX.put(key, tex);
+			try (var img = new com.mojang.blaze3d.platform.NativeImage(128, 128, true)) {
+				for (int i = 0; i < 128 * 128; i++) {
+					int p = packed[i] & 0xFF, argb = 0;
+					if (p >= 4) { var c = net.minecraft.world.level.material.MapColor.byId(p >> 2); if (c != null) argb = c.calculateARGBColor(net.minecraft.world.level.material.MapColor.Brightness.byId(p & 3)) | 0xFF000000; }
+					img.setPixel(i & 127, i >> 7, argb);
+				}
+				var tex = TILE_TEX.get(key);
+				if (tex == null) {
+					tex = net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> "survival_notebook map " + key, img);
+					TILE_TEX.put(key, tex);
+					Minecraft.getInstance().getTextureManager().registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(tex));
+				} else img.writeToGpuTexture(com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(), tex.texture());   // same texture, new pixels (like vanilla maps)
 			}
-			var img = tex.getPixels();
-			for (int i = 0; i < 128 * 128; i++) {
-				int p = packed[i] & 0xFF, argb = 0;
-				if (p >= 4) { var c = net.minecraft.world.level.material.MapColor.byId(p >> 2); if (c != null) argb = c.calculateARGBColor(net.minecraft.world.level.material.MapColor.Brightness.byId(p & 3)) | 0xFF000000; }
-				img.setPixel(i & 127, i >> 7, argb);
-			}
-			tex.upload();
 			return id;
 		} catch (RuntimeException | LinkageError e) { return null; }
 	}
 
-	/** Frees a tile texture that's no longer needed. */
+	/** Frees a tile texture that's no longer needed. The texture manager only forgets external textures, so the GPU memory is freed here. */
 	static void releaseTile(String key) {
-		try { if (TILE_TEX.remove(key) != null) Minecraft.getInstance().getTextureManager().release(Identifier.fromNamespaceAndPath(SurvivalNotebookClient.ID, "map/" + key)); } catch (RuntimeException | LinkageError ignored) { }
+		try {
+			var tex = TILE_TEX.remove(key);
+			if (tex == null) return;
+			Minecraft.getInstance().getTextureManager().release(Identifier.fromNamespaceAndPath(SurvivalNotebookClient.ID, "map/" + key));
+			tex.close();
+		} catch (RuntimeException | LinkageError ignored) { }
 	}
 
 	/** Draws a whole texture stretched over the rectangle (x0, y0)-(x1, y1). */

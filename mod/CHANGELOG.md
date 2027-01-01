@@ -1,3 +1,10 @@
+## 1.8.0 – Feature
+- Works with Minecraft 26.4 and 26.4.1. For 26.3, keep using version 1.7.1.
+- Fix: statistics from singleplayer worlds reach the Stats tab. Minecraft had moved the file they're saved in, so they weren't found.
+- Fix: zooming far out on a big map keeps every part of it on screen, instead of loading the same parts over and over.
+- Fix: on the Enchants tab, Add item no longer covers the View button on smaller screens.
+- The To-Do search box lines up with the list when it's on its own row.
+
 ## 1.7.1 – Fix
 - Share play time is its own setting in Settings > Sync & privacy. Your time played counts in the weekly recap even with Share position off, and turning it off stops counting it while you still show on the map.
 - Deleting a place that came from Xaero's Minimap or JourneyMap (in game or on the website) deletes the waypoint there too, so the next sync doesn't bring it back.

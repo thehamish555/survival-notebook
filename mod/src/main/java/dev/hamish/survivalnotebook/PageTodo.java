@@ -60,8 +60,8 @@ final class PageTodo {
 
 		List<JsonObject> all = new ArrayList<>();
 		for (JsonObject o : Notebook.todoList(mineOnly, showDone)) if (NotebookScreen.has(query, Notebook.str(o, "project"), Notebook.str(o, "notes"), Notebook.memberName(Notebook.str(o, "assignee")))) all.add(o);
-		int listTop = narrow ? s.searchRow("todo-q", y + 26, 128, 120, "", s.cx + 134, query, v -> { query = v; NotebookScreen.scroll = 0; })
-			: s.searchRow("todo-q", y, 478, 120, "", s.cx + 134, query, v -> { query = v; NotebookScreen.scroll = 0; });
+		int listTop = narrow ? s.searchRow("todo-q", y + 26, 128, 120, "", s.cx, query, v -> { query = v; NotebookScreen.scroll = 0; })
+			: s.searchRow("todo-q", y, 478, 120, "", s.cx, query, v -> { query = v; NotebookScreen.scroll = 0; });
 		final JsonObject farm = Notebook.farmSection(showDone);
 		if (farm != null) {   // automatic section: worked out from the farms page, can't be edited here
 			final String fp = Notebook.str(farm, "project"), fprog = Notebook.str(farm, "progress");

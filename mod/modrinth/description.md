@@ -42,7 +42,7 @@ Everything in the mod is on the website too, so the whole group can plan from a 
 
 ## Good to know
 
-- Client side only. Needs [Fabric API](https://modrinth.com/mod/fabric-api) and Minecraft 26.3.
+- Client side only. Needs [Fabric API](https://modrinth.com/mod/fabric-api) and Minecraft 26.4 or 26.4.1.
 - Signing in to the website uses your Google account.
 - Sharing your position, map, inventory and stats is on by default and can each be turned off in the mod's Settings.
 - Works alongside [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) and [JourneyMap](https://modrinth.com/mod/journeymap), and can sync places with their waypoints.

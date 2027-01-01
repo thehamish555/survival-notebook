@@ -2,7 +2,6 @@ package dev.hamish.survivalnotebook;
 
 import com.google.gson.JsonObject;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,7 +24,7 @@ final class Waypoints {
 	private record Mark(JsonObject place, double x, double y, double z, double dist, boolean tracked) { }
 	private static final int MAX = 32, NEAR = 16;
 
-	static void extract(GuiGraphicsExtractor g, DeltaTracker tick) {
+	static void extract(GuiGraphicsExtractor g) {
 		NbConfig c = NbConfig.get();
 		Minecraft mc = Minecraft.getInstance();
 		if (!c.waypoints || !Notebook.ok || mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof NotebookScreen) return;

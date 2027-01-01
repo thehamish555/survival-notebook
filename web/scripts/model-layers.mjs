@@ -201,6 +201,7 @@ export function makeReader(readClassBytes) {
     switch (short + '.' + name) {
       case 'MeshDefinition.getRoot': return self.root
       case 'MeshDefinition.transformed': { const r = self.root; return { k: 'MeshDefinition', root: { ...r, pose: callLambda(a[0], [r.pose]) } } }
+      case 'MeshDefinition.apply': return callLambda(a[0], [self])   // a MeshTransformer kept in a static field (the copper golem since 26.4)
       case 'PartDefinition.transformed': return { ...self, pose: callLambda(a[0], [self.pose]), children: new Map(self.children) }
       case 'CubeListBuilder.create': return builder()
       case 'CubeListBuilder.texOffs': self.u = a[0]; self.v = a[1]; return self

@@ -160,13 +160,14 @@ final class PageGear {
 		s.dropdown("gear-show", x, y, 112, "Show", List.of("All items", "Needs work"), needsOnly ? "Needs work" : "All items", p.gray, v -> { needsOnly = v.equals("Needs work"); NotebookScreen.scroll = 0; });
 		x += 118;
 		s.dropdown("gear-mode", x, y, 112, "View", List.of("Items", "Book list"), mode == 0 ? "Items" : "Book list", p.gray, v -> { mode = v.equals("Items") ? 0 : 1; NotebookScreen.scroll = 0; });
-		boolean mine = uid.equals(Notebook.userId);
+		boolean mine = uid.equals(Notebook.userId), narrow = x + 118 > s.cx + s.cw - 168;   // no room after View: the buttons go beside the search box
 		if (mine) {
-			s.btn(s.cx + s.cw - 84, y, 78, "Sync now", 1, () -> Notebook.syncGear(GearScanner.scan(), true), Notebook.canEdit());
-			s.btn(s.cx + s.cw - 168, y, 78, "+ Add item", 0, () -> { creating = true; pKind = ""; pVar = ""; s.rebuild(); }, Notebook.canEdit());
+			int by = narrow ? y + 26 : y;
+			s.btn(s.cx + s.cw - 84, by, 78, "Sync now", 1, () -> Notebook.syncGear(GearScanner.scan(), true), Notebook.canEdit());
+			s.btn(s.cx + s.cw - 168, by, 78, "+ Add item", 0, () -> { creating = true; pKind = ""; pVar = ""; s.rebuild(); }, Notebook.canEdit());
 		}
 		y += 26;
-		s.searchBox("gear-q", s.cx, y, 200, "Search items or enchants", query, v -> { query = v; NotebookScreen.scroll = 0; });
+		s.searchBox("gear-q", s.cx, y, mine && narrow ? Math.min(200, s.cw - 174) : 200, "Search items or enchants", query, v -> { query = v; NotebookScreen.scroll = 0; });
 		y += 26;
 
 		List<JsonObject> all = Notebook.gear(uid), items = new ArrayList<>();

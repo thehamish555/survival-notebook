@@ -2,7 +2,7 @@
 
 **Name:** Survival Notebook
 **Summary (≤256):** Syncs your enchanted gear, saved places and shared to-do list with The Survival Notebook website — see what everyone in your world is carrying and doing, live.
-**Categories:** Utility, Management · **Environment:** Client required, server unsupported · **Loader:** Fabric · **Game version:** 26.3
+**Categories:** Utility, Management · **Environment:** Client required, server unsupported · **Loader:** Fabric · **Game versions:** 26.4, 26.4.1
 **License:** MIT · **Dependency:** Fabric API (required) · **Website link:** https://notebook.hamish555.com
 **Icon:** `src/main/resources/assets/survival_notebook/icon.png`
 
