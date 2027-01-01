@@ -406,7 +406,7 @@ const DYE = [0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BA
 const QUIET = new Set(['marker', 'interaction', 'area_effect_cloud', 'lightning_bolt', 'fishing_bobber', 'text_display', 'ominous_item_spawner', 'player'])
 // Hitbox sizes [width, height] of mobs often found in spawners, which shrink to fit
 const SIZE: Record<string, [number, number]> = {
-  zombie: [0.6, 1.95], husk: [0.6, 1.95], drowned: [0.6, 1.95], zombie_villager: [0.6, 1.95], skeleton: [0.6, 1.99], stray: [0.6, 1.99], bogged: [0.6, 1.99], wither_skeleton: [0.7, 2.4],
+  zombie: [0.6, 1.95], husk: [0.6, 1.95], frostbite: [0.6, 1.95], drowned: [0.6, 1.95], zombie_villager: [0.6, 1.95], skeleton: [0.6, 1.99], stray: [0.6, 1.99], bogged: [0.6, 1.99], wither_skeleton: [0.7, 2.4],
   spider: [1.4, 0.9], cave_spider: [0.7, 0.5], blaze: [0.6, 1.8], silverfish: [0.4, 0.3], magma_cube: [0.52, 0.52], slime: [0.52, 0.52], creeper: [0.6, 1.7], breeze: [0.6, 1.77],
   pig: [0.9, 0.9], cow: [0.9, 1.4], chicken: [0.4, 0.7], sheep: [0.9, 1.3], enderman: [0.6, 2.9], iron_golem: [1.4, 2.7], guardian: [0.85, 0.85], piglin: [0.6, 1.95], zombified_piglin: [0.6, 1.95],
 }
@@ -420,7 +420,7 @@ const PLAIN: Record<string, [string, string, string?, string?]> = {
   cod: ['cod', 'fish/cod'], creaking: ['creaking', 'creaking/creaking'], creeper: ['creeper', 'creeper/creeper'],
   dolphin: ['dolphin', 'dolphin/dolphin', 'dolphin_baby', 'dolphin/dolphin_baby'], donkey: ['donkey', 'horse/donkey', 'donkey_baby', 'horse/donkey_baby'],
   elder_guardian: ['elder_guardian', 'guardian/guardian_elder'], enderman: ['enderman', 'enderman/enderman'], endermite: ['endermite', 'endermite/endermite'],
-  evoker: ['evoker', 'illager/evoker'], ghast: ['ghast', 'ghast/ghast'], giant: ['giant', 'zombie/zombie'],
+  evoker: ['evoker', 'illager/evoker'], frostbite: ['frostbite', 'zombie/frostbite', 'frostbite_baby', 'zombie/frostbite_baby'], ghast: ['ghast', 'ghast/ghast'], giant: ['giant', 'zombie/zombie'],
   glow_squid: ['glow_squid', 'squid/glow_squid', 'glow_squid_baby', 'squid/glow_squid_baby'], goat: ['goat', 'goat/goat', 'goat_baby', 'goat/goat_baby'],
   guardian: ['guardian', 'guardian/guardian'], happy_ghast: ['happy_ghast', 'ghast/happy_ghast', 'happy_ghast_baby', 'ghast/happy_ghast_baby'],
   hoglin: ['hoglin', 'hoglin/hoglin', 'hoglin_baby', 'hoglin/hoglin_baby'], husk: ['husk', 'zombie/husk', 'husk_baby', 'zombie/husk_baby'],
@@ -440,15 +440,16 @@ const PLAIN: Record<string, [string, string, string?, string?]> = {
   zombified_piglin: ['zombified_piglin', 'piglin/zombified_piglin', 'zombified_piglin_baby', 'piglin/zombified_piglin_baby'],
   leash_knot: ['leash_knot', 'lead_knot/lead_knot'], end_crystal: ['end_crystal', 'end_crystal/end_crystal'],
 }
-// Skeletons and drowned wear a second, slightly bigger layer
+// Skeletons, drowned and frostbites wear a second, slightly bigger layer
 const OUTER: Record<string, [string, string, string?, string?]> = {
   stray: ['stray_outer_layer', 'skeleton/stray_overlay'], bogged: ['bogged_outer_layer', 'skeleton/bogged_overlay'],
+  frostbite: ['frostbite_outer_layer', 'zombie/frostbite_outer_layer'],
   drowned: ['drowned_outer_layer', 'zombie/drowned_outer_layer', 'drowned_baby_outer_layer', 'zombie/drowned_outer_layer_baby'],
 }
 const named = (v: Entity['variant'], list: string[], fallback = list[0]) => (typeof v === 'number' ? list[v] ?? fallback : typeof v === 'string' && /^[a-z0-9_]+$/.test(v) ? v : fallback)
 const YROT: Record<string, number> = { south: 0, west: 90, north: 180, east: 270 }   // Direction.toYRot()
 // Mobs that hold their arms out in front (AnimationUtils.animateZombieArms, standing still)
-const ZOMBIE_ARMS = new Set(['zombie', 'husk', 'drowned', 'zombie_villager', 'giant', 'zombified_piglin'])
+const ZOMBIE_ARMS = new Set(['zombie', 'husk', 'frostbite', 'drowned', 'zombie_villager', 'giant', 'zombified_piglin'])
 const STAND_POSE: Record<string, [string, number[]]> = {   // armor stand Pose keys, the parts they turn and their default (degrees)
   Head: ['head', [0, 0, 0]], Body: ['body', [0, 0, 0]], LeftArm: ['left_arm', [-10, 0, -10]], RightArm: ['right_arm', [-15, 0, 10]], LeftLeg: ['left_leg', [-1, 0, -1]], RightLeg: ['right_leg', [1, 0, 1]],
 }
@@ -471,7 +472,7 @@ function poseOf(e: Entity): Pose | undefined {
   return Object.keys(set).length || Object.keys(add).length || hide.size ? { set, add, hide } : undefined
 }
 // Mobs drawn with armour on (the humanoid ones)
-const ARMOURED = new Set(['zombie', 'husk', 'drowned', 'zombie_villager', 'skeleton', 'stray', 'bogged', 'wither_skeleton', 'parched', 'piglin', 'piglin_brute', 'zombified_piglin', 'armor_stand', 'giant'])
+const ARMOURED = new Set(['zombie', 'husk', 'frostbite', 'drowned', 'zombie_villager', 'skeleton', 'stray', 'bogged', 'wither_skeleton', 'parched', 'piglin', 'piglin_brute', 'zombified_piglin', 'armor_stand', 'giant'])
 /** The armour material an item is made of (equipment/humanoid/<material>.png), or null for things that aren't armour. */
 const armourOf = (id: string) => {
   if (id === 'turtle_helmet') return 'turtle_scute'
@@ -488,7 +489,7 @@ function entityLook(e: Entity): { pieces: Piece[]; scale?: number; shift?: numbe
   if (PLAIN[id]) {
     const pieces = [plainOf(PLAIN[id])]
     if (e.chest) pieces.push({ ...pieces[0], key: pieces[0].key + ':chests' })   // a donkey or mule with a chest on
-    if (OUTER[id]) pieces.push(plainOf(OUTER[id]))
+    if (OUTER[id] && (!e.baby || OUTER[id][2])) pieces.push(plainOf(OUTER[id]))   // baby frostbites have no outer layer
     return { pieces }
   }
   if (OUTER[id]) return { pieces: [tex(id, id === 'drowned' ? 'zombie/drowned' : 'skeleton/' + id), plainOf(OUTER[id])] }

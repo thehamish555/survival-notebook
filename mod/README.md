@@ -1,6 +1,6 @@
 # Survival Notebook mod
 
-A client-side Fabric mod for **Minecraft Java 26.3** that puts your Survival Notebook in the game. It keeps the notebook up to date while you play and shows it in a menu you can open any time.
+A client-side Fabric mod for **Minecraft Java 26.4 and 26.4.1** that puts your Survival Notebook in the game. It keeps the notebook up to date while you play and shows it in a menu you can open any time.
 
 ## What it does
 
@@ -28,7 +28,7 @@ The mod finds the server by itself. The token lets the mod act as you in your no
 
 ## Building
 
-Needs Java 25. Requires Minecraft 26.3, Fabric Loader 0.20.1+ and Fabric API.
+Needs Java 25. Requires Minecraft 26.4 or 26.4.1, Fabric Loader 0.20.1+ and Fabric API.
 
 ```bash
 ./gradlew build        # build/libs/survival-notebook-<version>.jar

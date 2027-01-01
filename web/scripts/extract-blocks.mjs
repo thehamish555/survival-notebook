@@ -2,7 +2,7 @@
 // Writes public/mc/blocks.json (every block state's models, with their boxes and faces) and public/mc/blocks.png (the textures: 16x16 tiles,
 // then the chest, banner, head and other block entity textures at full size).
 // Usage: npm run blocks            (auto-finds your newest installed version)
-//        npm run blocks -- "C:\path\to\26.3.jar"
+//        npm run blocks -- "C:\path\to\26.4.1.jar"
 import AdmZip from 'adm-zip'
 import sharp from 'sharp'
 import fs from 'node:fs'

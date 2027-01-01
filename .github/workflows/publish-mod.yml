@@ -22,6 +22,7 @@ jobs:
         run: |
           VERSION=$(grep -E '^version=' mod/gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          { echo "games<<EOF"; grep -E '^supported_versions=' mod/gradle.properties | cut -d= -f2 | tr -d '\r' | tr ' ' '\n'; echo EOF; } >> "$GITHUB_OUTPUT"   # one per line
           if [ -z "$PROJECT" ]; then echo "::error::Add the repository variable MODRINTH_PROJECT_ID."; exit 1; fi
           # Ask with the token: a project that's still a draft or under review is invisible without it (a plain request gets 404)
           code=$(curl -sS -o versions.json -w '%{http_code}' -A "survival-notebook-release-tools" -H "Authorization: $TOKEN" "https://api.modrinth.com/v2/project/${PROJECT}/version")
@@ -55,7 +56,7 @@ jobs:
           version-type: release
           changelog-file: mod/release-notes.md
           loaders: fabric
-          game-versions: "26.3"
+          game-versions: ${{ steps.v.outputs.games }}
           java: "25"
           dependencies: |
             fabric-api(required){modrinth:P7dR8mSH}

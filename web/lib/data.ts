@@ -1,5 +1,5 @@
-// Enchantments as of Java 26.3 / Bedrock 26.60 (spear + Lunge added in 1.21.11).
-export const VERSION = { java: '26.3', bedrock: '26.60', updated: 'November 19th, 2026' }
+// Enchantments as of Java 26.4.1 / Bedrock 26.60 (spear + Lunge added in 1.21.11).
+export const VERSION = { java: '26.4.1', bedrock: '26.60', updated: 'January 1st, 2027' }
 export type Ench = [string, number]
 export const ENCHANTS: Record<string, Ench[]> = {
   'All Purpose': [['Unbreaking', 3], ['Mending', 1], ['Curse of Binding', 1], ['Curse of Vanishing', 1]],
@@ -21,6 +21,7 @@ export const LINKS: [string, [string, string, string][]][] = [
 ]
 
 export const CHANGELOG: [string, string, string[]][] = [
+  ["3.6.0", "January 1st, 2027", ["Feature:", "Minecraft 26.4: icons for all 28 new items, and the new blocks in the 3D view of Litematica files.", "The Frostbite, with its outer layer and armor, shows in the 3D view too."]],
   ["3.5.1", "November 19th, 2026", ["Fix:", "Faces on the weekly recap show each player’s own skin, like on the map, instead of a default skin.", "Time played counts for anyone with Share play time on in the mod (1.7.1), even with Share position off, and the recap says so."]],
   ["3.5.0", "November 19th, 2026", ["Feature:", "Weekly recap: time played, distance travelled, new places, farms built, finished to-dos and deaths for the last 7 days, with highlights for each player. It’s on the Home tab, and earlier weeks are one click away.", "View in 3D: open a farm’s Litematica file as a 3D model made from the game’s own blocks and models. Turn it, zoom in, and use the layer slider to build it one layer at a time.", "The 3D view shows what’s saved in the file: chests, shulker boxes, banners with their patterns, player heads with their skins, signs with their text, lecterns with their book, water at its real depth, mobs in their own colours and kinds with their armour and what they’re holding or wearing (like a raid captain’s banner), armor stands in their pose, villagers in their biome and job clothes, mobs sitting in boats and minecarts, item frames with their items, paintings, dropped items, and the mob inside a spawner or trial spawner.", "Choose which notifications you get on your Account page. New ones you can turn on: when a teammate starts playing, adds places or adds to-dos, and the weekly recap, which arrives on Sunday at 7pm your time.", "Places can have their own icon: click the icon beside a place’s name. Places without one keep their category’s icon.", "Fix:", "Straw beds sit in the middle of their item boxes like the other beds."]],
   ["3.4.1", "November 18th, 2026", ["Fix:", "The enchantment glint moves like in game: up through the item in a smooth 7.5 second loop, at about the same strength."]],

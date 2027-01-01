@@ -1,7 +1,6 @@
 package dev.hamish.survivalnotebook;
 
 import com.google.gson.JsonObject;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 final class CompassHud {
 	private CompassHud() { }
 
-	static void extract(GuiGraphicsExtractor g, DeltaTracker tick) {
+	static void extract(GuiGraphicsExtractor g) {
 		NbConfig c = NbConfig.get();
 		Minecraft mc = Minecraft.getInstance();
 		if (!c.compass || !Notebook.ok || c.trackedPlace.isBlank() || mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof NotebookScreen) return;

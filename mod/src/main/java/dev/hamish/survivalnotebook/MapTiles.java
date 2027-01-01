@@ -31,6 +31,7 @@ final class MapTiles {
 	private static final Set<String> loading = ConcurrentHashMap.newKeySet();
 	private static final Map<String, Identifier> textures = new LinkedHashMap<>(16, 0.75f, true);   // render thread only, least recently drawn first
 	private static final Map<String, Long> built = new java.util.HashMap<>();
+	private static final Map<String, Long> drawn = new java.util.HashMap<>();   // when each texture was last drawn
 	private static volatile long listedAt;
 	private static volatile String nbFor = "";
 	static volatile boolean listed;
@@ -38,7 +39,7 @@ final class MapTiles {
 	/** Forget everything (another notebook was picked). Render thread. */
 	static void reset() {
 		for (String k : new ArrayList<>(textures.keySet())) Compat.releaseTile(k);
-		textures.clear(); built.clear(); server.clear(); bytes.clear(); fetched.clear(); listed = false; listedAt = 0;
+		textures.clear(); built.clear(); drawn.clear(); server.clear(); bytes.clear(); fetched.clear(); listed = false; listedAt = 0;
 	}
 
 	/** Re-reads the list of tiles at most once a minute (and straight away for a different notebook). */
@@ -77,13 +78,19 @@ final class MapTiles {
 		if (base == null && local == null) return null;
 		long version = (want == null ? 0 : fetched.getOrDefault(key, 0L)) * 31 + MapRecorder.version(key);
 		Identifier id = textures.get(key);
+		long now = System.currentTimeMillis();
+		drawn.put(key, now);
 		if (id == null || built.getOrDefault(key, -1L) != version) {
 			byte[] px = base == null ? new byte[128 * 128] : base.clone();
 			if (local != null) for (int i = 0; i < px.length; i++) if (local[i] != 0) px[i] = local[i];
 			id = Compat.tileTexture(key, px);
 			if (id == null) return null;
 			textures.put(key, id); built.put(key, version);
-			while (textures.size() > MAX_TEXTURES) { String old = textures.keySet().iterator().next(); textures.remove(old); built.remove(old); Compat.releaseTile(old); }
+			while (textures.size() > MAX_TEXTURES) {   // zoomed far out, more tiles than this can be on screen: never free one that's still being drawn
+				String old = textures.keySet().iterator().next();
+				if (now - drawn.getOrDefault(old, 0L) < 1000) break;
+				textures.remove(old); built.remove(old); drawn.remove(old); Compat.releaseTile(old);
+			}
 		}
 		return id;
 	}

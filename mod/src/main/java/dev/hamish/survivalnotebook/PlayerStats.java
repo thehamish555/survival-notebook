@@ -63,8 +63,14 @@ final class PlayerStats {
 			Object root = lr.getField("ROOT").get(null);
 			Method gp = null;
 			for (Method m : server.getClass().getMethods()) if (m.getName().equals("getWorldPath") && m.getParameterCount() == 1) gp = m;
-			return gp == null ? null : (Path) gp.invoke(server, root);
+			return gp == null ? null : ((Path) gp.invoke(server, root)).toAbsolutePath().normalize();   // the game's path ends in "/.", which isn't a world name
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return null; }
+	}
+
+	/** A player's file in a world: Minecraft 26 keeps these in players/stats and players/advancements, older worlds had them at the top level. */
+	private static Path playerFile(Path world, String dir, String uuid) {
+		Path f = world.resolve("players").resolve(dir).resolve(uuid + ".json");
+		return Files.exists(f) ? f : world.resolve(dir).resolve(uuid + ".json");
 	}
 
 	private static Raw singleplayer(Minecraft mc, String uuid) {
@@ -74,14 +80,14 @@ final class PlayerStats {
 		else try (Stream<Path> s = Files.list(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("saves"))) { s.forEach(candidates::add); } catch (IOException | RuntimeException ignored) { }
 		Path best = null; long bestM = -1;
 		for (Path w : candidates) {
-			Path f = w.resolve("stats").resolve(uuid + ".json");
+			Path f = playerFile(w, "stats", uuid);
 			try { long m = Files.getLastModifiedTime(f).toMillis(); if (m > bestM) { best = w; bestM = m; } } catch (IOException ignored) { }
 		}
 		if (best == null) return null;
 		try {
-			Map<String, Map<String, Integer>> stats = parseFile(Files.readString(best.resolve("stats").resolve(uuid + ".json")));
+			Map<String, Map<String, Integer>> stats = parseFile(Files.readString(playerFile(best, "stats", uuid)));
 			int adv = 0;
-			try { adv = countAdvancements(Files.readString(best.resolve("advancements").resolve(uuid + ".json"))); } catch (IOException ignored) { }
+			try { adv = countAdvancements(Files.readString(playerFile(best, "advancements", uuid))); } catch (IOException ignored) { }
 			return new Raw(stats, bestM, best.getFileName().toString(), false, adv);
 		} catch (IOException | RuntimeException e) { return null; }
 	}

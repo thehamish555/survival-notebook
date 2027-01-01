@@ -1,6 +1,6 @@
 // Extracts item icons from YOUR installed Minecraft client jar into public/mc/ (textures are Mojang's; not bundled with this project).
 // Usage: npm run icons            (auto-finds your newest installed version)
-//        npm run icons -- "C:\path\to\26.3.jar"
+//        npm run icons -- "C:\path\to\26.4.1.jar"
 import AdmZip from 'adm-zip'
 import sharp from 'sharp'
 import { entityBox, renderModel } from './block-render.mjs'

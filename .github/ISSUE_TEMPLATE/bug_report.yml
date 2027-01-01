@@ -46,7 +46,7 @@ body:
     id: mc
     attributes:
       label: Minecraft and Fabric Loader versions
-      placeholder: 26.3, Fabric Loader 0.20.1
+      placeholder: 26.4.1, Fabric Loader 0.20.1
   - type: input
     id: browser
     attributes:

@@ -115,3 +115,12 @@ test('schematic: signs get their text, and armour and held items are drawn on mo
   assert.ok(Object.keys(m.custom).includes('item:white_banner'))
   assert.deepEqual(m.missing, {})
 })
+
+test('schematic: a frostbite wears its outer layer, a baby one doesn’t', () => {
+  const q = { q: [[-1, 0, 0, 16, 0, 0, 0, 16, 16, 0, 16, 16, 16, 16, 0, 0, 16, 0, 16, 16, 0, 16]], s: [64, 64] as [number, number] }
+  const d: BlockData = { ...data, entities: { 'm:frostbite': q, 'm:frostbite_outer_layer': q, 'm:frostbite_baby': q } }
+  const pics = (baby: boolean) => Object.keys(buildMesh({ X: 1, Y: 1, Z: 1, palette: [{ name: 'air', props: {} }], data: new Uint16Array([0]), name: '', count: 0,
+    entities: [{ id: 'frostbite', x: 0.5, y: 0, z: 0.5, yaw: 0, baby }] }, d).custom).sort()
+  assert.deepEqual(pics(false), ['tex:zombie/frostbite', 'tex:zombie/frostbite_outer_layer'])
+  assert.deepEqual(pics(true), ['tex:zombie/frostbite_baby'])
+})

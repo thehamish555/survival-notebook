@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://notebook.hamish555.com"><img alt="Website" src="https://img.shields.io/badge/website-notebook.hamish555.com-5DA83A?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
   <a href="https://modrinth.com/mod/survival-notebook"><img alt="Modrinth" src="https://img.shields.io/badge/mod-Modrinth-1BD96A?style=for-the-badge&logo=modrinth&logoColor=white"></a>
-  <img alt="Minecraft 26.3" src="https://img.shields.io/badge/Minecraft-26.3-8A5A2B?style=for-the-badge">
+  <img alt="Minecraft 26.4 and 26.4.1" src="https://img.shields.io/badge/Minecraft-26.4%20%7C%2026.4.1-8A5A2B?style=for-the-badge">
   <img alt="Fabric" src="https://img.shields.io/badge/Fabric-0.20.1+-DBD0B4?style=for-the-badge">
 </p>
 <p align="center">
@@ -102,7 +102,7 @@ The whole notebook is a key away (<kbd>N</kbd>), in the game's own style. Everyt
 ## Getting started
 
 1. Sign in at **[notebook.hamish555.com](https://notebook.hamish555.com)** and make a notebook. Invite your friends from its settings.
-2. Install the mod (from [Modrinth](https://modrinth.com/mod/survival-notebook), or the jar on the [latest release](https://github.com/thehamish555/survival-notebook/releases/latest)) with **Fabric Loader 0.20.1+** and **Fabric API** for Minecraft Java **26.3**.
+2. Install the mod (from [Modrinth](https://modrinth.com/mod/survival-notebook), or the jar on the [latest release](https://github.com/thehamish555/survival-notebook/releases/latest)) with **Fabric Loader 0.20.1+** and **Fabric API** for Minecraft Java **26.4 or 26.4.1**.
 3. In game, press <kbd>N</kbd> and choose **Link this game**. Approve the code on the page that opens, and you're connected.
 
 What the mod shares (stats, inventory, map, position, play time) can each be turned off in its Settings.
