@@ -1,5 +1,5 @@
-// Enchantments as of Java 26.4.1 / Bedrock 26.60 (spear + Lunge added in 1.21.11).
-export const VERSION = { java: '26.4.1', bedrock: '26.60', updated: 'January 1st, 2027' }
+// Enchantments as of Java 26.4.1 / Bedrock 26.71 (spear + Lunge added in 1.21.11).
+export const VERSION = { java: '26.4.1', bedrock: '26.71', updated: 'January 1st, 2027' }
 export type Ench = [string, number]
 export const ENCHANTS: Record<string, Ench[]> = {
   'All Purpose': [['Unbreaking', 3], ['Mending', 1], ['Curse of Binding', 1], ['Curse of Vanishing', 1]],
